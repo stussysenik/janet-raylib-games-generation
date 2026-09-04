@@ -1,0 +1,9 @@
+/builds/*
+!/builds/.gitkeep
+/.bin/
+*.o
+*.so
+*.a
+*.janet~
+*.swp
+.DS_Store

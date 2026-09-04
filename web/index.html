@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt To Game — ship a game from a sentence</title>
+  <meta name="description" content="Turn a sentence into a playable game. Prompt-to-game templates built with Janet + Raylib, under 30 MB." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor" opacity=".9"/>
+          <rect x="14" y="3" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/>
+          <rect x="3" y="14" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/>
+          <rect x="14" y="14" width="7" height="7" rx="2" fill="currentColor" opacity=".3"/>
+        </svg>
+      </span>
+      <span class="brand-name">Prompt To Game</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="#catalog">Templates</a>
+      <a href="#recent">My Games</a>
+      <a href="#how">How It Works</a>
+    </nav>
+    <div class="top-actions">
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="top-status" id="top-status" title="service status">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">checking…</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- hero / generator -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+      </div>
+
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Janet + Raylib · Under 30 MB
+        </div>
+        <h1>
+          Describe a game.<br />
+          <span class="grad-text">Get a game.</span>
+        </h1>
+        <p class="lede">
+          Type a sentence. We match it to a battle-tested template, tune the
+          parameters to your words, and hand you a real, buildable game — native
+          or web. No engine install. No asset bloat. Just code.
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-num" id="stat-templates">4</span>
+            <span class="stat-label">Templates</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">&lt;30</span>
+            <span class="stat-label">MB builds</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">0</span>
+            <span class="stat-label">Dependencies</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-form">
+        <form class="prompt-card" id="prompt-form" autocomplete="off">
+          <div class="prompt-card-head">
+            <span class="prompt-card-title">Generate a game</span>
+            <span class="prompt-card-badge">beta</span>
+          </div>
+          <label class="prompt-label" for="prompt-input">What game do you want?</label>
+          <div class="prompt-row">
+            <input
+              id="prompt-input"
+              name="prompt"
+              type="text"
+              placeholder="e.g. a snake arcade game, endless dodge survival, jump and collect coins…"
+              maxlength="200"
+              required
+            />
+            <button type="submit" id="prompt-go" aria-label="Generate game">
+              <span class="go-text">Generate</span>
+              <span class="go-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </button>
+          </div>
+          <div class="prompt-hint">
+            <span class="hint-label">Try:</span>
+            <button type="button" class="chip" data-prompt="classic pong two players">
+              <span class="chip-icon">🏓</span> Pong
+            </button>
+            <button type="button" class="chip" data-prompt="a snake arcade game">
+              <span class="chip-icon">🐍</span> Snake
+            </button>
+            <button type="button" class="chip" data-prompt="endless dodge survival">
+              <span class="chip-icon">💀</span> Dodger
+            </button>
+            <button type="button" class="chip" data-prompt="jump collect coins platforming">
+              <span class="chip-icon">🍄</span> Platformer
+            </button>
+          </div>
+          <div class="result" id="result" hidden></div>
+        </form>
+
+        <div class="hero-demo" id="hero-demo">
+          <div class="demo-label">Live preview</div>
+          <div class="demo-window">
+            <div class="demo-bar">
+              <span class="demo-dot r"></span>
+              <span class="demo-dot y"></span>
+              <span class="demo-dot g"></span>
+              <span class="demo-path">game.janet</span>
+            </div>
+            <pre class="demo-code" id="demo-code"><span class="d-cmt"># Generated from: "a snake arcade game"</span>
+(main [_]
+  (def game (init-game
+    :title <span class="d-str">"Snake — a snake arcade"</span>
+    :speed <span class="d-num">1.4</span>
+    :color <span class="d-str">"#10b981"</span>))
+  (loop :iterate game
+    :update snake-update
+    :draw snake-draw))</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- features strip -->
+    <section class="features">
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="feat-text">
+          <strong>Instant builds</strong>
+          <span>Native or WASM in seconds</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="feat-text">
+          <strong>Tiny binaries</strong>
+          <span>Always under 30 MB</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <div class="feat-text">
+          <strong>Real source code</strong>
+          <span>Janet you can read and tweak</span>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="feat-text">
+          <strong>No setup</strong>
+          <span>Zero-install generation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- catalog -->
+    <section id="catalog" class="catalog">
+      <div class="section-head">
+        <div>
+          <h2>Template catalog</h2>
+          <p class="section-sub">Battle-tested starting points. Every game generates from one of these.</p>
+        </div>
+        <div class="filter" id="catalog-filter">
+          <svg class="filter-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="catalog-search" type="text" placeholder="Search templates…" />
+        </div>
+      </div>
+      <div class="grid" id="catalog-grid">
+        <p class="loading">
+          <span class="spinner"></span>
+          Loading templates…
+        </p>
+      </div>
+    </section>
+
+    <!-- recent games -->
+    <section id="recent" class="recent">
+      <div class="section-head">
+        <div>
+          <h2>My games</h2>
+          <p class="section-sub">Your generated games from this session.</p>
+        </div>
+        <button class="link-btn" id="recent-refresh" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div class="grid" id="recent-grid">
+        <p class="loading">
+          <span class="spinner"></span>
+          Loading…
+        </p>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section id="how" class="how">
+      <div class="section-head">
+        <div>
+          <h2>How it works</h2>
+          <p class="section-sub">From prompt to playable in four steps.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-no">1</span>
+          <div class="step-body">
+            <strong>Prompt</strong>
+            <span>Describe the game in plain language — no special syntax needed.</span>
+          </div>
+          <code class="step-example">"endless dodge survival"</code>
+        </li>
+        <li>
+          <span class="step-no">2</span>
+          <div class="step-body">
+            <strong>Match</strong>
+            <span>We score your words against templates using genres and mechanics.</span>
+          </div>
+          <code class="step-example">dodger · 92% match</code>
+        </li>
+        <li>
+          <span class="step-no">3</span>
+          <div class="step-body">
+            <strong>Parameterize</strong>
+            <span>Colors, speed, density — tuned to your prompt deterministically.</span>
+          </div>
+          <code class="step-example">speed: 1.4 · enemies: 8</code>
+        </li>
+        <li>
+          <span class="step-no">4</span>
+          <div class="step-body">
+            <strong>Build</strong>
+            <span>Native binary or web (WASM). Always under 30 MB.</span>
+          </div>
+          <code class="step-example">game.janet → build</code>
+        </li>
+      </ol>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="cta-inner">
+        <h2>Ready to ship your game?</h2>
+        <p>Start with a sentence. You'll have playable source in seconds.</p>
+        <a href="#hero" class="cta-btn">
+          Generate your first game
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="brand-mark sm" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor" opacity=".9"/>
+          <rect x="14" y="3" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/>
+          <rect x="3" y="14" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/>
+          <rect x="14" y="14" width="7" height="7" rx="2" fill="currentColor" opacity=".3"/>
+        </svg>
+      </span>
+      <span>Prompt To Game</span>
+    </div>
+    <div class="footer-meta">
+      <span>Janet + Raylib</span>
+      <span class="footer-sep">·</span>
+      <span id="footer-status">connecting…</span>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
